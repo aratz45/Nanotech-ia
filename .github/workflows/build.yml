@@ -1,0 +1,46 @@
+
+name: Build Nanotech AI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'NanotechAI-Forge-1.20.1-GitHub-build.zip'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Extract project archive
+        run: |
+          unzip -q NanotechAI-Forge-1.20.1-GitHub-build.zip -d extracted
+          test -f extracted/NanotechAI/build.gradle
+
+      - name: Build mod
+        working-directory: extracted/NanotechAI
+        run: gradle --no-daemon build
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: NanotechAI-Forge-1.20.1
+          path: extracted/NanotechAI/build/libs/*.jar
+          if-no-files-found: error
